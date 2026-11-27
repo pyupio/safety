@@ -50,8 +50,9 @@ def get_project_dependencies():
 def get_installed_distributions():
     installed = {}
     for dist in distributions():
-        name = dist.metadata.get("Name")
-        if not name:
+        metadata = dist.metadata
+        name = metadata.get("Name") if metadata else None
+        if not isinstance(name, str) or not name.strip():
             continue
         installed[canonicalize_name(name)] = (name, dist.version)
     return installed

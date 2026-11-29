@@ -216,3 +216,28 @@ class TestToolCommandLineParser:
 
         assert intention is not None
         assert intention.tool == "test-tool"
+
+
+@pytest.mark.unit
+class TestNpmParser:
+    def setup_method(self):
+        from safety.tool.npm.parser import NpmParser
+
+        self.parser = NpmParser()
+
+    def test_npm_alias_dependency_uses_target_package_name(self):
+        intention = self.parser.parse(["install", "react18@npm:react@18.3.1"])
+
+        assert intention is not None
+        assert len(intention.packages) == 1
+        assert intention.packages[0].name == "react"
+        assert intention.packages[0].version_constraint == "18.3.1"
+        assert intention.packages[0].original_text == "react18@npm:react@18.3.1"
+
+    def test_scoped_npm_alias_dependency_uses_target_package_name(self):
+        intention = self.parser.parse(["install", "node7@npm:@sentry/node@7"])
+
+        assert intention is not None
+        assert len(intention.packages) == 1
+        assert intention.packages[0].name == "@sentry/node"
+        assert intention.packages[0].version_constraint == "7"

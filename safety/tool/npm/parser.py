@@ -183,7 +183,7 @@ class NpmParser(ToolCommandLineParser):
             target = m.group("target").strip()
             rm = REGISTRY_RE.match(target)
             if rm:
-                return mk(alias, rm.group("constraint"))
+                return mk(rm.group("name"), rm.group("constraint"))
             # out-of-scope target
             return None
 

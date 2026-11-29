@@ -179,7 +179,6 @@ class NpmParser(ToolCommandLineParser):
         # alias form
         m = ALIAS_RE.match(s)
         if m:
-            alias = m.group("alias")
             target = m.group("target").strip()
             rm = REGISTRY_RE.match(target)
             if rm:

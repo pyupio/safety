@@ -562,6 +562,24 @@ class ToolCommandLineParser(ABC):
             }
             return option_key, option_data, 1
 
+        # Single-dash boolean flags may be clustered or repeated, as in
+        # ``-Uq`` or ``-vv``. Treat them as flags only when every character
+        # is independently known not to take a value.
+        if (
+            arg.startswith("-")
+            and not arg.startswith("--")
+            and len(option_key) > 1
+            and all(
+                self._is_known_flag(flag, parsed_command.chain) for flag in option_key
+            )
+        ):
+            option_data = {
+                "arg_index": arg_index,
+                "raw_option": arg,
+                "value": True,
+            }
+            return option_key, option_data, 1
+
         # Handle --option value, -option value formats
         if i + 1 < len(args) and not args[i + 1].startswith("-"):
             option_data = {

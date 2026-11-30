@@ -126,6 +126,17 @@ class TestPipParser:
         assert len(intention.packages) == 1
         assert intention.packages[0].name == "requests"
 
+    def test_pip_parser_clustered_short_flags_do_not_consume_packages(self):
+        """
+        Test clustered or repeated boolean short flags do not consume packages
+        """
+        for flag in ["-Uq", "-vv", "-qq"]:
+            intention = self.parser.parse(["install", flag, "requests"])
+
+            assert intention is not None
+            assert len(intention.packages) == 1, flag
+            assert intention.packages[0].name == "requests"
+
     def test_pip_parser_uninstall_yes_flag(self):
         """
         Test uninstall -y/--yes flag

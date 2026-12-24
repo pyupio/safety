@@ -38,7 +38,6 @@ from ..base import InspectableFile, Remediable
 
 from packaging.version import parse as parse_version
 from packaging.utils import canonicalize_name
-from packaging.specifiers import SpecifierSet
 
 
 LOG = logging.getLogger(__name__)
@@ -338,7 +337,9 @@ class PythonFile(InspectableFile, Remediable):
             if name in vulnerable_packages:
                 # we have a candidate here, build the spec set
                 for specifier in db["vulnerable_packages"][name]:
-                    spec_set = SpecifierSet(specifiers=specifier)
+                    spec_set = parse_vulnerable_specifier(specifier)
+                    if spec_set is None:
+                        continue
 
                     if spec.is_vulnerable(spec_set, dependency.insecure_versions):
                         if not db_full:

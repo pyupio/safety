@@ -1082,3 +1082,34 @@ class TestSafety(unittest.TestCase):
         ) as f:
             vulns, remediations, packages = review(report=read_vulnerabilities(f))
             self.assertDictEqual(remediations, REMEDIATIONS_WITH_FIX)
+
+
+
+class TestParseVulnerableSpecifier(unittest.TestCase):
+    def test_lone_equals_is_normalized(self):
+        from safety.safety import parse_vulnerable_specifier
+
+        spec_set = parse_vulnerable_specifier("=1.7.0")
+        self.assertIsNotNone(spec_set)
+        self.assertTrue(spec_set.contains("1.7.0"))
+        self.assertFalse(spec_set.contains("1.7.1"))
+
+    def test_lone_equals_after_comma_is_normalized(self):
+        from safety.safety import parse_vulnerable_specifier
+
+        spec_set = parse_vulnerable_specifier(">=1.0,=1.7.0")
+        self.assertIsNotNone(spec_set)
+        self.assertTrue(spec_set.contains("1.7.0"))
+
+    def test_malformed_specifier_returns_none(self):
+        from safety.safety import parse_vulnerable_specifier
+
+        self.assertIsNone(parse_vulnerable_specifier("not-a-specifier!!"))
+
+    def test_valid_specifier_is_unchanged(self):
+        from safety.safety import parse_vulnerable_specifier
+
+        spec_set = parse_vulnerable_specifier(">=1.0,<2.0")
+        self.assertIsNotNone(spec_set)
+        self.assertTrue(spec_set.contains("1.5"))
+        self.assertFalse(spec_set.contains("2.0"))

@@ -26,7 +26,7 @@ from safety.util import build_remediation_info_url
 
 from ....constants import IGNORE_UNPINNED_REQ_REASON
 
-from ....safety import get_cve_from, get_from_cache, get_vulnerabilities
+from ....safety import get_cve_from, get_from_cache, get_vulnerabilities, parse_vulnerable_specifier
 
 
 from ..python.dependencies import (
@@ -38,7 +38,6 @@ from ..base import InspectableFile, Remediable
 
 from packaging.version import parse as parse_version
 from packaging.utils import canonicalize_name
-from packaging.specifiers import SpecifierSet
 
 
 LOG = logging.getLogger(__name__)
@@ -338,7 +337,9 @@ class PythonFile(InspectableFile, Remediable):
             if name in vulnerable_packages:
                 # we have a candidate here, build the spec set
                 for specifier in db["vulnerable_packages"][name]:
-                    spec_set = SpecifierSet(specifiers=specifier)
+                    spec_set = parse_vulnerable_specifier(specifier)
+                    if spec_set is None:
+                        continue
 
                     if spec.is_vulnerable(spec_set, dependency.insecure_versions):
                         if not db_full:
@@ -354,7 +355,7 @@ class PythonFile(InspectableFile, Remediable):
                         if not dependency.latest_version:
                             dependency.refresh_from(db_full)
 
-                        for data in get_vulnerabilities(
+                        for data in get_vulnerabilities, parse_vulnerable_specifier(
                             pkg=name, spec=specifier, db=db_full
                         ):
                             try:

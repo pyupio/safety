@@ -6,6 +6,7 @@ import itertools
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -15,7 +16,7 @@ from typing import Dict, Optional, List, Any, Union, Iterator
 
 from authlib.integrations.base_client.errors import OAuthError
 import httpx
-from packaging.specifiers import SpecifierSet
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import parse as parse_version, Version
 from pydantic_core import to_jsonable_python
@@ -685,6 +686,15 @@ def is_vulnerable(
 
 
 @sync_safety_context
+def parse_vulnerable_specifier(specifier: str) -> Optional[SpecifierSet]:
+    normalized = re.sub(r"(^|,)\s*=(?!=)", r"\1==", specifier or "")
+    try:
+        return SpecifierSet(specifiers=normalized)
+    except InvalidSpecifier:
+        LOG.warning("Skipping invalid vulnerable-version specifier from DB: %r", specifier)
+        return None
+
+
 def check(
     *,
     auth: "Auth",
@@ -753,7 +763,9 @@ def check(
         if name in vulnerable_packages:
             # we have a candidate here, build the spec set
             for specifier in db["vulnerable_packages"][name]:
-                spec_set = SpecifierSet(specifiers=specifier)
+                spec_set = parse_vulnerable_specifier(specifier)
+            if spec_set is None:
+                continue
 
                 if is_vulnerable(spec_set, req, pkg):
                     if not db_full:

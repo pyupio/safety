@@ -26,7 +26,7 @@ from safety.util import build_remediation_info_url
 
 from ....constants import IGNORE_UNPINNED_REQ_REASON
 
-from ....safety import get_cve_from, get_from_cache, get_vulnerabilities
+from ....safety import get_cve_from, get_from_cache, get_vulnerabilities, parse_vulnerable_specifier
 
 
 from ..python.dependencies import (
@@ -355,7 +355,7 @@ class PythonFile(InspectableFile, Remediable):
                         if not dependency.latest_version:
                             dependency.refresh_from(db_full)
 
-                        for data in get_vulnerabilities(
+                        for data in get_vulnerabilities, parse_vulnerable_specifier(
                             pkg=name, spec=specifier, db=db_full
                         ):
                             try:
